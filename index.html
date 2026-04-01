@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repasador · Contabilidad para Abogados</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:  #0D2B4E;
+  --blue:  #1A5276;
+  --steel: #2E86C1;
+  --sky:   #5DADE2;
+  --ice:   #AED6F1;
+  --frost: #D6EAF8;
+  --offwh: #EBF5FB;
+  --white: #FFFFFF;
+  --txt:   #0D2B4E;
+  --mid:   #2E5F80;
+  --muted: #7FB3D3;
+  --ok:    #1B6B3A;
+  --ok-bg: #E8F5EE;
+  --err:   #7B1D1D;
+  --err-bg:#FDF0F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Sans 3', sans-serif; background: var(--offwh); color: var(--txt); }
+
+/* NAV */
+nav {
+  background: var(--navy);
+  display: flex; align-items: center; gap: 0;
+  padding: 0 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,.3);
+}
+.nav-brand {
+  font-family: 'Playfair Display', serif;
+  color: var(--white); font-size: 1rem; font-weight: 700;
+  padding: 1rem 1.5rem 1rem 0;
+  border-right: 1px solid rgba(255,255,255,.15);
+  margin-right: 1rem; white-space: nowrap;
+}
+.nav-tabs { display: flex; gap: 0; flex-wrap: wrap; }
+.nav-tab {
+  background: none; border: none; color: var(--ice);
+  font-family: 'Source Sans 3', sans-serif; font-size: .85rem; font-weight: 600;
+  padding: .75rem 1.1rem; cursor: pointer; letter-spacing: .03em;
+  border-bottom: 3px solid transparent; transition: all .2s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--white); }
+.nav-tab.active { color: var(--white); border-bottom-color: var(--sky); }
+
+/* PROGRESS BAR */
+.progress-bar-wrap {
+  background: var(--blue); height: 5px;
+}
+.progress-bar {
+  background: linear-gradient(90deg, var(--sky), var(--steel));
+  height: 100%; transition: width .4s ease;
+}
+
+/* MAIN */
+main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* SECTION */
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+.section-header {
+  margin-bottom: 1.8rem;
+}
+.section-badge {
+  display: inline-block;
+  background: var(--steel); color: var(--white);
+  font-size: .72rem; font-weight: 600; letter-spacing: .08em;
+  padding: .25rem .7rem; border-radius: 2px; margin-bottom: .6rem; text-transform: uppercase;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; color: var(--navy); line-height: 1.15;
+}
+.section-sub {
+  color: var(--mid); font-size: 1rem; margin-top: .4rem; font-weight: 300;
+}
+
+/* CONCEPT CARD */
+.concept-card {
+  background: var(--white);
+  border-left: 4px solid var(--steel);
+  border-radius: 4px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,.07);
+}
+.concept-card h3 {
+  font-size: 1rem; font-weight: 600; color: var(--steel); margin-bottom: .4rem;
+}
+.concept-card p { font-size: .95rem; color: var(--mid); line-height: 1.6; }
+.concept-card .formula {
+  font-family: 'Source Code Pro', monospace;
+  background: var(--frost); color: var(--navy);
+  padding: .5rem .9rem; border-radius: 3px;
+  font-size: .9rem; margin-top: .7rem; display: inline-block;
+}
+
+/* BALANCE TABLE */
+.bal-wrap { background: var(--white); border-radius: 4px; overflow: hidden; margin-bottom: 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.bal-title { background: var(--navy); color: var(--white); font-weight: 600; font-size: .85rem; padding: .55rem 1rem; letter-spacing: .04em; }
+.bal-row { display: flex; justify-content: space-between; padding: .45rem 1rem; font-size: .9rem; border-bottom: 1px solid var(--frost); }
+.bal-row:last-child { border-bottom: none; }
+.bal-row.subtotal { background: var(--frost); font-weight: 600; color: var(--blue); }
+.bal-row.total { background: var(--navy); color: var(--white); font-weight: 700; font-size: .95rem; }
+.bal-row span:last-child { font-family: 'Source Code Pro', monospace; font-size: .85rem; }
+.bal-row.total span:last-child { color: var(--sky); }
+.bal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
+@media(max-width:600px){ .bal-grid { grid-template-columns: 1fr; } }
+
+/* QUIZ */
+.quiz-card {
+  background: var(--white); border-radius: 6px;
+  padding: 1.6rem; margin-bottom: 1.4rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,.09);
+  border-top: 3px solid var(--steel);
+}
+.quiz-card .q-num {
+  font-size: .75rem; font-weight: 600; color: var(--muted);
+  letter-spacing: .07em; text-transform: uppercase; margin-bottom: .5rem;
+}
+.quiz-card .q-text {
+  font-size: 1.05rem; color: var(--navy); font-weight: 600; line-height: 1.45; margin-bottom: 1.1rem;
+}
+.quiz-card .q-context {
+  font-size: .88rem; color: var(--mid); background: var(--frost);
+  border-left: 3px solid var(--sky); padding: .5rem .8rem;
+  border-radius: 2px; margin-bottom: 1rem; font-style: italic;
+}
+.options { display: flex; flex-direction: column; gap: .55rem; }
+.opt-btn {
+  background: var(--offwh); border: 1.5px solid var(--ice);
+  border-radius: 4px; padding: .7rem 1rem;
+  font-family: 'Source Sans 3', sans-serif; font-size: .92rem; color: var(--txt);
+  text-align: left; cursor: pointer; transition: all .18s; line-height: 1.4;
+}
+.opt-btn:hover:not(:disabled) { background: var(--frost); border-color: var(--sky); }
+.opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.opt-btn.wrong   { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+.opt-btn:disabled { cursor: default; }
+
+.feedback {
+  display: none; margin-top: 1rem;
+  border-radius: 4px; padding: .8rem 1rem;
+  font-size: .9rem; line-height: 1.55;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--ok-bg); color: var(--ok); border-left: 3px solid var(--ok); }
+.feedback.err { background: var(--err-bg); color: var(--err); border-left: 3px solid var(--err); }
+.feedback strong { display: block; margin-bottom: .2rem; }
+
+/* RATIO CALCULATOR */
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
+@media(max-width:580px){ .calc-grid { grid-template-columns: 1fr; } }
+.calc-card {
+  background: var(--white); border-radius: 6px;
+  padding: 1.3rem; box-shadow: 0 1px 4px rgba(0,0,0,.07);
+  border-top: 3px solid var(--blue);
+}
+.calc-card h3 { font-size: .95rem; font-weight: 700; color: var(--blue); margin-bottom: .7rem; }
+.calc-formula { font-family: 'Source Code Pro', monospace; font-size: .82rem; background: var(--frost); padding: .4rem .7rem; border-radius: 3px; margin-bottom: .9rem; color: var(--navy); }
+.input-row { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .7rem; }
+.input-row label { font-size: .8rem; font-weight: 600; color: var(--mid); }
+.input-row input {
+  border: 1.5px solid var(--ice); border-radius: 3px;
+  padding: .45rem .7rem; font-family: 'Source Code Pro', monospace; font-size: .9rem;
+  color: var(--navy); background: var(--offwh); width: 100%;
+  transition: border-color .15s;
+}
+.input-row input:focus { outline: none; border-color: var(--steel); background: var(--white); }
+.calc-btn {
+  background: var(--steel); color: var(--white); border: none; border-radius: 3px;
+  padding: .5rem 1.1rem; font-family: 'Source Sans 3', sans-serif; font-size: .88rem;
+  font-weight: 600; cursor: pointer; transition: background .15s; width: 100%;
+}
+.calc-btn:hover { background: var(--blue); }
+.calc-result {
+  margin-top: .7rem; padding: .55rem .8rem; border-radius: 3px;
+  background: var(--frost); font-family: 'Source Code Pro', monospace;
+  font-size: .95rem; color: var(--navy); display: none;
+}
+.calc-result.show { display: block; }
+.calc-result .res-val { font-size: 1.4rem; font-weight: 600; color: var(--steel); }
+.calc-result .res-interp { font-family: 'Source Sans 3', sans-serif; font-size: .82rem; color: var(--mid); margin-top: .25rem; }
+
+/* FLASHCARDS */
+.flashcard-wrap { perspective: 1000px; margin-bottom: 1.5rem; }
+.flashcard {
+  position: relative; width: 100%; height: 200px;
+  transform-style: preserve-3d; transition: transform .55s ease; cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 6px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 1.5rem; text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+}
+.fc-front { background: var(--navy); color: var(--white); }
+.fc-front .fc-label { font-size: .72rem; font-weight: 600; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin-bottom: .8rem; }
+.fc-front .fc-q { font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+.fc-front .fc-hint { font-size: .78rem; color: var(--muted); margin-top: 1rem; }
+.fc-back { background: var(--steel); color: var(--white); transform: rotateY(180deg); }
+.fc-back .fc-a { font-size: 1rem; line-height: 1.55; }
+.fc-back .fc-a strong { display: block; font-size: 1.15rem; margin-bottom: .4rem; color: var(--ice); }
+.fc-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.2rem; }
+.fc-nav button {
+  background: var(--white); border: 1.5px solid var(--ice);
+  border-radius: 4px; padding: .45rem 1.2rem;
+  font-family: 'Source Sans 3', sans-serif; font-size: .88rem; font-weight: 600;
+  color: var(--blue); cursor: pointer; transition: all .15s;
+}
+.fc-nav button:hover { background: var(--frost); border-color: var(--sky); }
+.fc-nav .fc-counter { font-size: .85rem; color: var(--muted); }
+
+/* VARIACIONES INTERACTIVE */
+.var-scenario {
+  background: var(--white); border-radius: 6px;
+  padding: 1.4rem; margin-bottom: 1rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,.08);
+}
+.var-scenario h4 { font-size: .95rem; font-weight: 600; color: var(--navy); margin-bottom: .5rem; }
+.var-scenario p { font-size: .9rem; color: var(--mid); margin-bottom: 1rem; line-height: 1.5; }
+.var-btns { display: flex; gap: .7rem; flex-wrap: wrap; }
+.var-btn {
+  border: 1.5px solid var(--ice); background: var(--offwh);
+  border-radius: 4px; padding: .5rem 1.1rem;
+  font-family: 'Source Sans 3', sans-serif; font-size: .88rem; font-weight: 600;
+  color: var(--blue); cursor: pointer; transition: all .18s;
+}
+.var-btn:hover:not(:disabled) { background: var(--frost); border-color: var(--sky); }
+.var-btn.selected.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.var-btn.selected.wrong   { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+.var-explain {
+  display: none; margin-top: .9rem;
+  font-size: .88rem; padding: .7rem .9rem; border-radius: 3px; line-height: 1.55;
+}
+.var-explain.show { display: block; }
+.var-explain.ok  { background: var(--ok-bg); color: var(--ok); border-left: 3px solid var(--ok); }
+.var-explain.err { background: var(--err-bg); color: var(--err); border-left: 3px solid var(--err); }
+
+/* AUDITORIA CLASIFICADOR */
+.audit-case {
+  background: var(--white); border-radius: 6px;
+  padding: 1.4rem; margin-bottom: 1rem;
+  box-shadow: 0 1px 6px rgba(0,0,0,.08);
+  border-left: 4px solid var(--ice);
+}
+.audit-case.resolved-ok  { border-left-color: var(--ok); }
+.audit-case.resolved-err { border-left-color: var(--err); }
+.audit-case p { font-size: .93rem; color: var(--mid); margin-bottom: 1rem; line-height: 1.55; font-style: italic; }
+.audit-opts { display: flex; gap: .6rem; flex-wrap: wrap; }
+.audit-opt {
+  border: 1.5px solid var(--ice); background: var(--offwh);
+  border-radius: 4px; padding: .45rem .9rem;
+  font-family: 'Source Sans 3', sans-serif; font-size: .85rem; font-weight: 600;
+  color: var(--blue); cursor: pointer; transition: all .18s;
+}
+.audit-opt:hover:not(:disabled) { background: var(--frost); border-color: var(--sky); }
+.audit-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.audit-opt.wrong   { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+.audit-explain {
+  display: none; margin-top: .8rem; font-size: .87rem;
+  padding: .65rem .85rem; border-radius: 3px; line-height: 1.5;
+}
+.audit-explain.show { display: block; }
+.audit-explain.ok  { background: var(--ok-bg); color: var(--ok); border-left: 3px solid var(--ok); }
+.audit-explain.err { background: var(--err-bg); color: var(--err); border-left: 3px solid var(--err); }
+
+/* SCORE BADGE */
+.score-wrap { text-align: center; padding: 1.5rem; background: var(--white); border-radius: 6px; margin-top: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+.score-wrap .score-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: var(--steel); }
+.score-wrap .score-label { color: var(--mid); font-size: .95rem; }
+.score-wrap .score-msg { margin-top: .5rem; font-weight: 600; color: var(--navy); }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--frost); margin: 1.8rem 0; }
+
+/* RESET BTN */
+.reset-btn {
+  display: inline-block; margin-top: 1rem;
+  background: none; border: 1.5px solid var(--steel);
+  color: var(--steel); font-family: 'Source Sans 3', sans-serif;
+  font-size: .88rem; font-weight: 600; padding: .5rem 1.2rem;
+  border-radius: 4px; cursor: pointer; transition: all .18s;
+}
+.reset-btn:hover { background: var(--frost); }
+
+/* EQUATION DEMO */
+.eq-demo {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--navy); border-radius: 6px; padding: 1.2rem 1.5rem;
+  margin-bottom: 1.2rem; flex-wrap: wrap; justify-content: center;
+}
+.eq-box {
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 4px; padding: .6rem 1rem; text-align: center; min-width: 110px;
+}
+.eq-box .eq-val { font-family: 'Source Code Pro', monospace; font-size: 1.2rem; font-weight: 600; color: var(--sky); }
+.eq-box .eq-name { font-size: .75rem; color: var(--muted); margin-top: .15rem; }
+.eq-sign { font-size: 1.5rem; color: var(--muted); font-weight: 300; }
+.eq-result { color: var(--ice); font-size: .88rem; text-align: center; width: 100%; margin-top: .3rem; }
+
+/* TAG */
+.tag { display: inline-block; font-size: .72rem; font-weight: 600; padding: .2rem .6rem; border-radius: 2px; margin-right: .4rem; text-transform: uppercase; letter-spacing: .04em; }
+.tag-perm { background: var(--frost); color: var(--blue); }
+.tag-mod  { background: var(--ice);   color: var(--navy); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Contabilidad · Abogados</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goTo('estados')">📊 Estados</button>
+    <button class="nav-tab" onclick="goTo('cuentas')">📒 Cuentas</button>
+    <button class="nav-tab" onclick="goTo('variaciones')">⚖️ Variaciones</button>
+    <button class="nav-tab" onclick="goTo('ratios')">🔢 Ratios</button>
+    <button class="nav-tab" onclick="goTo('auditoria')">🔍 Auditoría</button>
+    <button class="nav-tab" onclick="goTo('analisis')">📐 Análisis</button>
+    <button class="nav-tab" onclick="goTo('quiz')">✏️ Quiz</button>
+  </div>
+</nav>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 1: ESTADOS CONTABLES
+═══════════════════════════════════════════════════════ -->
+<div class="section active" id="sec-estados">
+  <div class="section-header">
+    <div class="section-badge">Bloque 01</div>
+    <div class="section-title">Los cuatro estados contables</div>
+    <div class="section-sub">Repasá qué muestra cada uno y su relevancia jurídica</div>
+  </div>
+
+  <!-- ECUACIÓN -->
+  <div class="eq-demo">
+    <div class="eq-box"><div class="eq-val">$60.000</div><div class="eq-name">ACTIVO</div></div>
+    <div class="eq-sign">=</div>
+    <div class="eq-box"><div class="eq-val">$20.000</div><div class="eq-name">PASIVO</div></div>
+    <div class="eq-sign">+</div>
+    <div class="eq-box"><div class="eq-val">$40.000</div><div class="eq-name">PATRIMONIO NETO</div></div>
+    <div class="eq-result">La ecuación siempre se cumple. Si el activo sube, algo del lado derecho también sube en igual medida.</div>
+  </div>
+
+  <!-- BALANCE ESP -->
+  <div class="bal-grid">
+    <div>
+      <div class="bal-wrap">
+        <div class="bal-title">ACTIVO</div>
+        <div class="bal-row"><span>Caja y Bancos</span><span>$15.000</span></div>
+        <div class="bal-row"><span>Créditos (clientes)</span><span>$18.000</span></div>
+        <div class="bal-row"><span>Mercaderías</span><span>$12.000</span></div>
+        <div class="bal-row subtotal"><span>Activo Corriente</span><span>$45.000</span></div>
+        <div class="bal-row"><span>Inmueble / Rodados</span><span>$15.000</span></div>
+        <div class="bal-row subtotal"><span>Activo No Corriente</span><span>$15.000</span></div>
+        <div class="bal-row total"><span>ACTIVO TOTAL</span><span>$60.000</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="bal-wrap">
+        <div class="bal-title">PASIVO</div>
+        <div class="bal-row"><span>Proveedores</span><span>$10.000</span></div>
+        <div class="bal-row"><span>Sueldos a pagar</span><span>$5.000</span></div>
+        <div class="bal-row subtotal"><span>Pasivo Corriente</span><span>$15.000</span></div>
+        <div class="bal-row"><span>Hipoteca banco</span><span>$5.000</span></div>
+        <div class="bal-row subtotal"><span>Pasivo No Corriente</span><span>$5.000</span></div>
+        <div class="bal-row total"><span>PASIVO TOTAL</span><span>$20.000</span></div>
+      </div>
+      <div class="bal-wrap">
+        <div class="bal-title">PATRIMONIO NETO</div>
+        <div class="bal-row"><span>Capital Social</span><span>$25.000</span></div>
+        <div class="bal-row"><span>Resultados acumulados</span><span>$15.000</span></div>
+        <div class="bal-row total"><span>PATRIMONIO NETO</span><span>$40.000</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO DE RESULTADOS -->
+  <div class="bal-wrap">
+    <div class="bal-title">ESTADO DE RESULTADOS — Ejercicio anual</div>
+    <div class="bal-row"><span>Ventas</span><span>$100.000</span></div>
+    <div class="bal-row"><span>— Costo de mercaderías vendidas</span><span>$(55.000)</span></div>
+    <div class="bal-row subtotal"><span>GANANCIA BRUTA</span><span>$45.000</span></div>
+    <div class="bal-row"><span>— Gastos de administración</span><span>$(8.000)</span></div>
+    <div class="bal-row"><span>— Gastos de comercialización</span><span>$(7.000)</span></div>
+    <div class="bal-row subtotal"><span>GANANCIA OPERATIVA</span><span>$30.000</span></div>
+    <div class="bal-row"><span>± Resultados financieros</span><span>$0</span></div>
+    <div class="bal-row total"><span>RESULTADO NETO</span><span>$30.000</span></div>
+  </div>
+
+  <div class="concept-card">
+    <h3>¿Por qué le importa esto a un abogado?</h3>
+    <p>El <strong>ESP</strong> muestra si hay activos suficientes para responder deudas — clave en ejecuciones y concursos. El <strong>Estado de Resultados</strong> muestra si la empresa pierde dinero período a período, lo que es el sustrato de la <em>cesación de pagos</em> (Art. 1 LCQ). El <strong>Flujo de Efectivo</strong> revela si puede pagar aunque "en papel" tenga ganancias — una empresa puede ser rentable y quebrar por falta de liquidez.</p>
+  </div>
+
+  <!-- FLASHCARDS ESTADOS -->
+  <div class="divider"></div>
+  <p style="font-size:.9rem;color:var(--mid);margin-bottom:1rem;font-weight:600;">🃏 Tarjetas de repaso — hacé clic para ver la respuesta</p>
+  <div class="flashcard-wrap">
+    <div class="flashcard" id="fc-estados" onclick="flipCard('fc-estados')">
+      <div class="fc-face fc-front">
+        <div class="fc-label">Estado Contable</div>
+        <div class="fc-q" id="fc-estados-q">¿Qué diferencia hay entre el Estado de Resultados y el Estado de Flujo de Efectivo?</div>
+        <div class="fc-hint">Tocá para ver la respuesta</div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-a" id="fc-estados-a"><strong>Resultados ≠ Caja</strong>El ER muestra ganancias según el devengamiento (aunque no cobré todavía). El EFE muestra cuándo entró y salió efectivo real. Una empresa puede tener ganancia en el ER y aun así quedarse sin liquidez.</div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button onclick="prevCard('estados')">← Anterior</button>
+    <span class="fc-counter" id="fc-estados-counter">1 / 4</span>
+    <button onclick="nextCard('estados')">Siguiente →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 2: CUENTAS
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-cuentas">
+  <div class="section-header">
+    <div class="section-badge">Bloque 02</div>
+    <div class="section-title">Cuentas contables</div>
+    <div class="section-sub">Patrimoniales vs. de resultado — la diferencia fundamental</div>
+  </div>
+
+  <div class="concept-card">
+    <h3>Cuentas patrimoniales — representan algo que EXISTE</h3>
+    <p>Se arrastran de un ejercicio al otro. Si al 31/12 tenés $5.000 en Caja, el 1/1 arrancás con $5.000 en Caja. Forman el Activo, Pasivo y Patrimonio Neto.</p>
+    <div class="formula">Activo · Pasivo · Patrimonio Neto</div>
+  </div>
+
+  <div class="concept-card" style="border-left-color: var(--sky);">
+    <h3>Cuentas de resultado — representan algo que OCURRIÓ</h3>
+    <p>Se cierran al finalizar el ejercicio. Su saldo pasa al Patrimonio Neto (Resultados no asignados) y arrancan en cero el año siguiente. Son temporales.</p>
+    <div class="formula">Ingresos · Gastos · Costo de ventas</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CLASIFICADOR INTERACTIVO -->
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem;">🎯 Clasificá cada cuenta — ¿es patrimonial o de resultado?</p>
+
+  <div id="clasificador-wrap"></div>
+  <button class="reset-btn" onclick="resetClasificador()">↺ Reiniciar clasificador</button>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 3: VARIACIONES PATRIMONIALES
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-variaciones">
+  <div class="section-header">
+    <div class="section-badge">Bloque 02</div>
+    <div class="section-title">Variaciones patrimoniales</div>
+    <div class="section-sub">¿La operación cambia el Patrimonio Neto o solo lo reorganiza?</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem;">
+    <div class="concept-card" style="margin:0">
+      <h3><span class="tag tag-perm">Permutativa</span></h3>
+      <p>Solo intervienen cuentas patrimoniales. El PN <strong>no cambia</strong>. Algo entra y algo equivalente sale.</p>
+      <div class="formula">A↑ / A↓ — o — A↑ / P↑</div>
+    </div>
+    <div class="concept-card" style="margin:0;border-left-color:var(--sky)">
+      <h3><span class="tag tag-mod">Modificativa</span></h3>
+      <p>Intervienen cuentas patrimoniales <em>y</em> de resultado. El PN <strong>sube o baja</strong>.</p>
+      <div class="formula">A↑ + Ingreso — o — A↓ + Gasto</div>
+    </div>
+  </div>
+
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem;">🎯 Para cada operación, ¿es permutativa o modificativa?</p>
+  <div id="var-wrap"></div>
+  <button class="reset-btn" onclick="resetVariaciones()">↺ Reiniciar ejercicios</button>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 4: RATIOS
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-ratios">
+  <div class="section-header">
+    <div class="section-badge">Bloque 03</div>
+    <div class="section-title">Calculadora de ratios</div>
+    <div class="section-sub">Ingresá los datos y el sistema calcula e interpreta</div>
+  </div>
+
+  <div class="concept-card" style="margin-bottom:1.4rem;">
+    <h3>¿Para qué sirven los ratios?</h3>
+    <p>Traducen los números del balance en diagnósticos. Un ratio solo no dice nada — hay que compararlo contra el tiempo (mismo ente, años anteriores) y contra el sector. En un proceso concursal, un ratio de liquidez sistemáticamente menor a 1 es un indicador relevante de cesación de pagos.</p>
+  </div>
+
+  <div class="calc-grid">
+    <!-- SOLVENCIA -->
+    <div class="calc-card">
+      <h3>Solvencia</h3>
+      <div class="calc-formula">PN Total ÷ Pasivo Total</div>
+      <div class="input-row"><label>Patrimonio Neto ($)</label><input type="number" id="sol-pn" placeholder="ej. 40000"></div>
+      <div class="input-row"><label>Pasivo Total ($)</label><input type="number" id="sol-pas" placeholder="ej. 20000"></div>
+      <button class="calc-btn" onclick="calcRatio('sol')">Calcular</button>
+      <div class="calc-result" id="sol-res"></div>
+    </div>
+    <!-- LIQUIDEZ -->
+    <div class="calc-card">
+      <h3>Liquidez Corriente</h3>
+      <div class="calc-formula">Activo Corriente ÷ Pasivo Corriente</div>
+      <div class="input-row"><label>Activo Corriente ($)</label><input type="number" id="liq-ac" placeholder="ej. 45000"></div>
+      <div class="input-row"><label>Pasivo Corriente ($)</label><input type="number" id="liq-pc" placeholder="ej. 15000"></div>
+      <button class="calc-btn" onclick="calcRatio('liq')">Calcular</button>
+      <div class="calc-result" id="liq-res"></div>
+    </div>
+    <!-- PRUEBA ÁCIDA -->
+    <div class="calc-card">
+      <h3>Prueba Ácida</h3>
+      <div class="calc-formula">(AC − Bs. Cambio) ÷ Pasivo Corriente</div>
+      <div class="input-row"><label>Activo Corriente ($)</label><input type="number" id="pa-ac" placeholder="ej. 45000"></div>
+      <div class="input-row"><label>Bienes de Cambio ($)</label><input type="number" id="pa-bc" placeholder="ej. 12000"></div>
+      <div class="input-row"><label>Pasivo Corriente ($)</label><input type="number" id="pa-pc" placeholder="ej. 15000"></div>
+      <button class="calc-btn" onclick="calcRatio('pa')">Calcular</button>
+      <div class="calc-result" id="pa-res"></div>
+    </div>
+    <!-- ROE -->
+    <div class="calc-card">
+      <h3>ROE — Rentabilidad del PN</h3>
+      <div class="calc-formula">Resultado Neto ÷ Patrimonio Neto</div>
+      <div class="input-row"><label>Resultado Neto ($)</label><input type="number" id="roe-rn" placeholder="ej. 30000"></div>
+      <div class="input-row"><label>Patrimonio Neto ($)</label><input type="number" id="roe-pn" placeholder="ej. 40000"></div>
+      <button class="calc-btn" onclick="calcRatio('roe')">Calcular</button>
+      <div class="calc-result" id="roe-res"></div>
+    </div>
+  </div>
+
+  <div class="concept-card">
+    <h3>Tip: usá los datos del balance del ejemplo</h3>
+    <p>Activo Total $60.000 · Activo Corriente $45.000 · Bienes de Cambio $12.000 · Pasivo Total $20.000 · Pasivo Corriente $15.000 · PN $40.000 · Resultado Neto $30.000. Probá calcular todos los ratios con esos datos y fijate si la empresa está bien parada.</p>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 5: AUDITORÍA
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-auditoria">
+  <div class="section-header">
+    <div class="section-badge">Bloque 01</div>
+    <div class="section-title">Tipos de opinión del auditor</div>
+    <div class="section-sub">RT 37 modificada por RT 53 — Secc. III.A.ii · Leé el párrafo y clasificá la opinión</div>
+  </div>
+
+  <div class="concept-card" style="margin-bottom:1.4rem;">
+    <h3>Las cuatro opiniones posibles</h3>
+    <p>
+      <strong>Favorable:</strong> los estados presentan razonablemente la situación (puntos 21 y ss.).<br>
+      <strong>Con salvedades:</strong> razonable, <em>excepto por</em> un asunto concreto (puntos 7 a 9).<br>
+      <strong>Adversa:</strong> las incorrecciones son significativas y generalizadas (puntos 11 y 12).<br>
+      <strong>Abstención:</strong> no pudo obtener evidencia suficiente para opinar (punto 15).
+    </p>
+  </div>
+
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem;">🎯 Leé el párrafo del informe y elegí qué tipo de opinión es</p>
+  <div id="audit-wrap"></div>
+  <button class="reset-btn" onclick="resetAuditoria()">↺ Reiniciar casos</button>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 6: ANÁLISIS VERTICAL Y HORIZONTAL
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-analisis">
+  <div class="section-header">
+    <div class="section-badge">Bloque 03</div>
+    <div class="section-title">Análisis vertical y horizontal</div>
+    <div class="section-sub">Dos herramientas para leer los números en perspectiva</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem;">
+    <div class="concept-card" style="margin:0">
+      <h3>Análisis Vertical</h3>
+      <p>Expresa cada rubro como <strong>porcentaje de un total</strong> (el Activo Total o las Ventas). Muestra la <em>estructura interna</em>: qué peso tiene cada parte sobre el todo.</p>
+      <div class="formula">Rubro ÷ Total × 100</div>
+    </div>
+    <div class="concept-card" style="margin:0;border-left-color:var(--sky)">
+      <h3>Análisis Horizontal</h3>
+      <p>Compara el <strong>mismo rubro en dos períodos</strong>. Muestra la <em>evolución en el tiempo</em>: si algo creció, bajó o se mantuvo estable.</p>
+      <div class="formula">(Año 2 − Año 1) ÷ Año 1 × 100</div>
+    </div>
+  </div>
+
+  <!-- ANÁLISIS VERTICAL -->
+  <div class="divider"></div>
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:.4rem;">📐 Análisis Vertical — calculá el peso de cada rubro</p>
+  <p style="font-size:.88rem;color:var(--mid);margin-bottom:1rem;">Ingresá los rubros, sus importes y el total de referencia. El sistema calcula el porcentaje.</p>
+
+  <div class="bal-wrap" style="margin-bottom:.6rem;">
+    <div class="bal-title">TOTAL DE REFERENCIA</div>
+    <div class="bal-row" style="align-items:center;gap:.7rem;flex-wrap:wrap;">
+      <span style="flex:1;min-width:160px;">Total Activo (o Ventas) $</span>
+      <input type="number" id="av-total" placeholder="ej. 60000"
+        style="width:140px;border:1.5px solid var(--ice);border-radius:3px;padding:.38rem .65rem;
+        font-family:'Source Code Pro',monospace;font-size:.9rem;color:var(--navy);background:var(--offwh);">
+    </div>
+  </div>
+  <div class="bal-wrap">
+    <div class="bal-title">RUBROS</div>
+    <div id="av-rows"></div>
+  </div>
+  <div style="display:flex;gap:.7rem;margin-top:.8rem;flex-wrap:wrap;align-items:center;">
+    <button class="calc-btn" style="width:auto;padding:.5rem 1.3rem;" onclick="calcVertical()">Calcular %</button>
+    <button class="reset-btn" style="margin-top:0;" onclick="resetVertical()">↺ Limpiar</button>
+    <button class="reset-btn" style="margin-top:0;" onclick="cargarEjemploVertical()">📋 Ejemplo del balance</button>
+  </div>
+  <div id="av-resultado" style="display:none;margin-top:1rem;"></div>
+
+  <div class="concept-card" style="margin-top:1.2rem;">
+    <h3>¿Cómo se interpreta?</h3>
+    <p>Si Caja representa el 25% del Activo, hay liquidez ociosa. Si Bienes de Uso es el 80%, la empresa es intensiva en capital fijo. Si el Pasivo Corriente es el 90% del Pasivo Total, casi toda la deuda vence en menos de un año — riesgo de liquidez. En ventas: si el Costo representa el 70% de las ventas, el margen bruto es solo el 30%.</p>
+  </div>
+
+  <!-- ANÁLISIS HORIZONTAL -->
+  <div class="divider"></div>
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:.4rem;">📈 Análisis Horizontal — compará dos ejercicios</p>
+  <p style="font-size:.88rem;color:var(--mid);margin-bottom:1rem;">Ingresá el valor del mismo rubro en dos años. El sistema calcula la variación absoluta y el porcentaje de cambio.</p>
+
+  <div class="bal-wrap">
+    <div class="bal-title" style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem;">
+      <span>Rubro</span><span style="text-align:right;">Año 1 ($)</span><span style="text-align:right;">Año 2 ($)</span>
+    </div>
+    <div id="ah-rows"></div>
+  </div>
+  <div style="display:flex;gap:.7rem;margin-top:.8rem;flex-wrap:wrap;align-items:center;">
+    <button class="calc-btn" style="width:auto;padding:.5rem 1.3rem;" onclick="calcHorizontal()">Calcular variaciones</button>
+    <button class="reset-btn" style="margin-top:0;" onclick="resetHorizontal()">↺ Limpiar</button>
+    <button class="reset-btn" style="margin-top:0;" onclick="cargarEjemploHorizontal()">📋 Ejemplo comparativo</button>
+  </div>
+  <div id="ah-resultado" style="display:none;margin-top:1rem;"></div>
+
+  <div class="concept-card" style="margin-top:1.2rem;border-left-color:var(--sky)">
+    <h3>¿Cómo se interpreta?</h3>
+    <p>Un Pasivo Corriente que creció +80% mientras las Ventas crecen +5% es señal de alarma: la empresa se endeuda mucho más rápido de lo que crece el negocio. En el análisis concursal, el análisis horizontal sirve para reconstruir el deterioro financiero y fechar la cesación de pagos.</p>
+  </div>
+
+  <!-- EJERCICIO DE LECTURA -->
+  <div class="divider"></div>
+  <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem;">🎯 Interpretá estos datos — ¿qué conclusión sacás?</p>
+  <div id="lectura-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SECCIÓN 7: QUIZ FINAL
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="sec-quiz">
+  <div class="section-header">
+    <div class="section-badge">Repaso integrador</div>
+    <div class="section-title">Quiz final</div>
+    <div class="section-sub">10 preguntas sobre todos los temas</div>
+  </div>
+
+  <div id="quiz-wrap"></div>
+  <div id="quiz-score" style="display:none">
+    <div class="score-wrap">
+      <div class="score-num" id="score-num">0/10</div>
+      <div class="score-label">respuestas correctas</div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+    <div style="text-align:center"><button class="reset-btn" onclick="resetQuiz()">↺ Repetir quiz</button></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── NAVEGACIÓN ──────────────────────────────────────────────────
+const SECTIONS = ['estados','cuentas','variaciones','ratios','auditoria','analisis','quiz'];
+let currentSection = 'estados';
+
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab')[SECTIONS.indexOf(id)].classList.add('active');
+  currentSection = id;
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress() {
+  const pct = ((SECTIONS.indexOf(currentSection)+1) / SECTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ── FLASHCARDS ESTADOS ──────────────────────────────────────────
+const fcEstadosData = [
+  {
+    q: "¿Qué diferencia hay entre el Estado de Resultados y el Estado de Flujo de Efectivo?",
+    a: "<strong>Resultados ≠ Caja</strong>El ER muestra ganancias por devengamiento (aunque no cobré todavía). El EFE muestra cuándo entró y salió efectivo real. Una empresa puede tener ganancia en el ER y quedarse sin liquidez."
+  },
+  {
+    q: "Una empresa tiene Activo $100.000, Pasivo $60.000. ¿Cuánto vale el Patrimonio Neto?",
+    a: "<strong>$40.000</strong>Por la ecuación fundamental: PN = Activo − Pasivo = 100.000 − 60.000 = 40.000. El PN es el residuo que pertenece a los socios."
+  },
+  {
+    q: "¿El Estado de Situación Patrimonial refleja un momento o un período?",
+    a: "<strong>Un momento puntual</strong>Es como una foto al cierre del ejercicio (ej. 31/12). Muestra cómo estaba la empresa en esa fecha. El Estado de Resultados, en cambio, es como una película: refleja todo lo que pasó durante el período."
+  },
+  {
+    q: "¿Para qué sirven las Notas a los Estados Contables desde el punto de vista jurídico?",
+    a: "<strong>Son información complementaria obligatoria</strong>Revelan contingencias y litigios, garantías otorgadas, políticas de valuación y hechos posteriores al cierre. Para un abogado son tan importantes como el balance en sí: ahí pueden estar los pasivos contingentes de un pleito."
+  }
+];
+let fcEstadosIdx = 0;
+
+function flipCard(id) {
+  document.getElementById(id).classList.toggle('flipped');
+}
+function nextCard(section) {
+  if (section === 'estados') {
+    document.getElementById('fc-estados').classList.remove('flipped');
+    fcEstadosIdx = (fcEstadosIdx + 1) % fcEstadosData.length;
+    updateFCEstados();
+  }
+}
+function prevCard(section) {
+  if (section === 'estados') {
+    document.getElementById('fc-estados').classList.remove('flipped');
+    fcEstadosIdx = (fcEstadosIdx - 1 + fcEstadosData.length) % fcEstadosData.length;
+    updateFCEstados();
+  }
+}
+function updateFCEstados() {
+  const d = fcEstadosData[fcEstadosIdx];
+  document.getElementById('fc-estados-q').textContent = d.q;
+  document.getElementById('fc-estados-a').innerHTML = d.a;
+  document.getElementById('fc-estados-counter').textContent = (fcEstadosIdx+1) + ' / ' + fcEstadosData.length;
+}
+
+// ── CLASIFICADOR DE CUENTAS ──────────────────────────────────────
+const cuentasData = [
+  { cuenta: 'Caja', tipo: 'patrimonial', explicacion: 'Es un activo que existe físicamente. Se arrastra al próximo ejercicio.' },
+  { cuenta: 'Ventas', tipo: 'resultado', explicacion: 'Registra un hecho ocurrido: que se realizó una venta. Se cierra al finalizar el año.' },
+  { cuenta: 'Proveedores', tipo: 'patrimonial', explicacion: 'Es un pasivo: deuda que existe con quien nos vendió mercadería a crédito.' },
+  { cuenta: 'Gasto de alquiler', tipo: 'resultado', explicacion: 'Registra que se devengó el costo del alquiler del período. Se cierra al fin del ejercicio.' },
+  { cuenta: 'Mercaderías', tipo: 'patrimonial', explicacion: 'Es un activo: el stock de productos que tiene la empresa en el depósito.' },
+  { cuenta: 'Capital Social', tipo: 'patrimonial', explicacion: 'Es parte del PN: lo que los socios aportaron y existe como inversión permanente.' },
+  { cuenta: 'Intereses ganados', tipo: 'resultado', explicacion: 'Es un ingreso financiero: algo que ocurrió durante el período (la empresa prestó plata y cobró intereses).' },
+  { cuenta: 'Deuda bancaria', tipo: 'patrimonial', explicacion: 'Es un pasivo: la obligación de devolver el préstamo existe y se arrastra hasta pagarse.' },
+];
+
+function buildClasificador() {
+  const wrap = document.getElementById('clasificador-wrap');
+  wrap.innerHTML = cuentasData.map((c,i) => `
+    <div class="var-scenario" id="clas-${i}">
+      <h4>${c.cuenta}</h4>
+      <div class="var-btns">
+        <button class="var-btn" onclick="checkCuenta(${i},'patrimonial')">Patrimonial</button>
+        <button class="var-btn" onclick="checkCuenta(${i},'resultado')">De resultado</button>
+      </div>
+      <div class="var-explain" id="clas-exp-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function checkCuenta(i, eleccion) {
+  const card = document.getElementById('clas-' + i);
+  const exp = document.getElementById('clas-exp-' + i);
+  const btns = card.querySelectorAll('.var-btn');
+  btns.forEach(b => b.disabled = true);
+  const correcto = cuentasData[i].tipo === eleccion;
+  btns.forEach(b => {
+    if (b.textContent.toLowerCase().includes(cuentasData[i].tipo === 'patrimonial' ? 'patrimonial' : 'resultado')) b.classList.add('selected','correct');
+    else if (b === btns[eleccion === 'patrimonial' ? 0 : 1] && !correcto) b.classList.add('selected','wrong');
+  });
+  exp.className = 'var-explain show ' + (correcto ? 'ok' : 'err');
+  exp.innerHTML = (correcto ? '✓ Correcto. ' : '✗ Es ' + cuentasData[i].tipo + '. ') + cuentasData[i].explicacion;
+}
+
+function resetClasificador() { buildClasificador(); }
+
+// ── VARIACIONES PATRIMONIALES ────────────────────────────────────
+const varData = [
+  {
+    titulo: 'Cobramos a un cliente que nos debía $3.000',
+    desc: 'La empresa tenía un crédito a cobrar. El cliente paga en efectivo.',
+    cuentas: 'Sube Caja $3.000 · Baja Créditos $3.000',
+    tipo: 'permutativa',
+    expl: '✓ Permutativa. Solo intervienen cuentas de activo: una sube (Caja) y otra baja (Créditos) en el mismo importe. El PN queda igual.'
+  },
+  {
+    titulo: 'Vendemos mercadería que costó $4.000 por $6.000 al contado',
+    desc: 'Hay una ganancia de $2.000 en esta operación.',
+    cuentas: 'Sube Caja $6.000 · Baja Mercaderías $4.000 · Se registra ganancia de $2.000',
+    tipo: 'modificativa',
+    expl: '✓ Modificativa positiva. Intervienen cuentas patrimoniales (Caja, Mercaderías) y de resultado (Ventas, Costo). El PN sube $2.000 por la ganancia.'
+  },
+  {
+    titulo: 'Pedimos un préstamo bancario de $10.000',
+    desc: 'El banco deposita $10.000 en nuestra cuenta corriente.',
+    cuentas: 'Sube Banco $10.000 · Sube Deuda bancaria $10.000',
+    tipo: 'permutativa',
+    expl: '✓ Permutativa. Sube un activo (Banco) y sube un pasivo (Deuda) en igual importe. El PN no se modifica: entraron recursos pero también entró una obligación equivalente.'
+  },
+  {
+    titulo: 'Pagamos el sueldo del mes por $5.000 en efectivo',
+    desc: 'Se abona el sueldo del personal con dinero de caja.',
+    cuentas: 'Baja Caja $5.000 · Se registra gasto de sueldos $5.000',
+    tipo: 'modificativa',
+    expl: '✓ Modificativa negativa. Baja un activo (Caja) y se genera un gasto (cuenta de resultado). El PN baja $5.000 porque hay una pérdida.'
+  },
+  {
+    titulo: 'Compramos mercaderías por $8.000 y las pagamos con cheque',
+    desc: 'El stock de la empresa aumenta. Lo pagamos desde la cuenta bancaria.',
+    cuentas: 'Sube Mercaderías $8.000 · Baja Banco $8.000',
+    tipo: 'permutativa',
+    expl: '✓ Permutativa. Dos cuentas de activo se mueven en sentido contrario por el mismo importe. El PN no cambia: simplemente el dinero se convirtió en mercadería.'
+  },
+  {
+    titulo: 'El local sufre una multa impositiva de $2.000 que pagamos de caja',
+    desc: 'La AFIP nos aplicó una multa por una infracción.',
+    cuentas: 'Baja Caja $2.000 · Se registra gasto por multa $2.000',
+    tipo: 'modificativa',
+    expl: '✓ Modificativa negativa. La multa es un gasto (cuenta de resultado): empobreció a la empresa. El PN baja $2.000.'
+  },
+];
+
+function buildVariaciones() {
+  const wrap = document.getElementById('var-wrap');
+  wrap.innerHTML = varData.map((v,i) => `
+    <div class="var-scenario" id="var-${i}">
+      <h4>${v.titulo}</h4>
+      <p>${v.desc}<br><small style="color:var(--muted)">Movimientos: <em>${v.cuentas}</em></small></p>
+      <div class="var-btns">
+        <button class="var-btn" onclick="checkVar(${i},'permutativa')">Permutativa</button>
+        <button class="var-btn" onclick="checkVar(${i},'modificativa')">Modificativa</button>
+      </div>
+      <div class="var-explain" id="var-exp-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function checkVar(i, eleccion) {
+  const card = document.getElementById('var-' + i);
+  const exp = document.getElementById('var-exp-' + i);
+  const btns = card.querySelectorAll('.var-btn');
+  btns.forEach(b => b.disabled = true);
+  const correcto = varData[i].tipo === eleccion;
+  btns.forEach(b => {
+    if (b.textContent.toLowerCase() === varData[i].tipo) b.classList.add('selected','correct');
+    else if (b.textContent.toLowerCase() === eleccion && !correcto) b.classList.add('selected','wrong');
+  });
+  exp.className = 'var-explain show ' + (correcto ? 'ok' : 'err');
+  exp.innerHTML = varData[i].expl;
+}
+
+function resetVariaciones() { buildVariaciones(); }
+
+// ── CALCULADORA RATIOS ──────────────────────────────────────────
+function calcRatio(tipo) {
+  const show = (id, val, interp) => {
+    const el = document.getElementById(id + '-res');
+    el.innerHTML = `<div class="res-val">${val}</div><div class="res-interp">${interp}</div>`;
+    el.className = 'calc-result show';
+  };
+  if (tipo === 'sol') {
+    const pn = +document.getElementById('sol-pn').value;
+    const pas = +document.getElementById('sol-pas').value;
+    if (!pn || !pas) return;
+    const r = (pn/pas).toFixed(2);
+    const interp = r >= 1 ? `Mayor a 1 ✓ — el PN supera al pasivo. Empresa solvente.` : `Menor a 1 ⚠ — el pasivo supera al PN. Señal de insolvencia patrimonial.`;
+    show('sol', r, interp);
+  } else if (tipo === 'liq') {
+    const ac = +document.getElementById('liq-ac').value;
+    const pc = +document.getElementById('liq-pc').value;
+    if (!ac || !pc) return;
+    const r = (ac/pc).toFixed(2);
+    const interp = r >= 1 ? `Mayor a 1 ✓ — el activo corriente cubre el pasivo corriente. Hay liquidez.` : `Menor a 1 ⚠ — el activo corriente no alcanza para pagar las deudas de corto plazo.`;
+    show('liq', r, interp);
+  } else if (tipo === 'pa') {
+    const ac = +document.getElementById('pa-ac').value;
+    const bc = +document.getElementById('pa-bc').value;
+    const pc = +document.getElementById('pa-pc').value;
+    if (!ac || !pc) return;
+    const r = ((ac-bc)/pc).toFixed(2);
+    const interp = r >= 1 ? `Mayor a 1 ✓ — puede pagar deudas corrientes sin necesidad de vender stock.` : `Menor a 1 ⚠ — depende de cobrar ventas a tiempo para pagar sus deudas corrientes.`;
+    show('pa', r, interp);
+  } else if (tipo === 'roe') {
+    const rn = +document.getElementById('roe-rn').value;
+    const pn = +document.getElementById('roe-pn').value;
+    if (!rn || !pn) return;
+    const r = ((rn/pn)*100).toFixed(1);
+    const interp = `Por cada $100 invertidos por los socios, la empresa generó $${r} de ganancia en el período.`;
+    show('roe', r + '%', interp);
+  }
+}
+
+// ── AUDITORÍA ──────────────────────────────────────────────────
+const auditData = [
+  {
+    parrafo: `"En mi opinión, los estados contables adjuntos de La Panadería S.A. presentan razonablemente, en todos sus aspectos significativos, la situación patrimonial al 31 de diciembre de 20X1, de conformidad con las normas contables profesionales argentinas."`,
+    correcta: 'Favorable',
+    opciones: ['Favorable', 'Con salvedades', 'Adversa', 'Abstención'],
+    expl: '✓ Favorable (no modificada). La frase clave es "presenta razonablemente en todos sus aspectos significativos". No hay reservas ni excepciones.'
+  },
+  {
+    parrafo: `"En mi opinión, excepto por los efectos de lo descripto en el párrafo precedente — donde la sociedad no constituyó la previsión por juicios laborales en curso por $180.000 — los estados contables presentan razonablemente la situación patrimonial al 31 de diciembre de 20X1."`,
+    correcta: 'Con salvedades',
+    opciones: ['Favorable', 'Con salvedades', 'Adversa', 'Abstención'],
+    expl: '✓ Con salvedades. La frase clave es "excepto por". El auditor dice que todo está bien SALVO por ese punto concreto (la previsión omitida).'
+  },
+  {
+    parrafo: `"Fui contratado para auditar los estados contables de Comercial Norte S.R.L. Sin embargo, la dirección me restringió el acceso a los registros de caja de las sucursales, que representan el 60% de las ventas. Debido a la significación de este hecho, no me es posible emitir una opinión sobre los estados contables."`,
+    correcta: 'Abstención',
+    opciones: ['Favorable', 'Con salvedades', 'Adversa', 'Abstención'],
+    expl: '✓ Abstención de opinión. El auditor no pudo obtener evidencia suficiente y el asunto es demasiado significativo para una salvedad. Directamente se abstiene de opinar.'
+  },
+  {
+    parrafo: `"En mi opinión, debido a los efectos de los hechos descriptos en los párrafos precedentes — donde la empresa reconoció activos inexistentes por $2.500.000 y omitió pasivos por igual importe — los estados contables NO presentan razonablemente la situación patrimonial de Constructora Rápida S.A. al 31 de diciembre de 20X1."`,
+    correcta: 'Adversa',
+    opciones: ['Favorable', 'Con salvedades', 'Adversa', 'Abstención'],
+    expl: '✓ Adversa (negativa). La frase clave es "NO presentan razonablemente". Las incorrecciones son significativas y generalizadas — no se pueden resolver con una salvedad.'
+  },
+  {
+    parrafo: `"En mi opinión, con excepción de que la empresa valuó sus inventarios al precio de venta en lugar del costo histórico — lo que genera una sobrevaluación estimada en $45.000 — los estados contables presentan razonablemente la situación patrimonial al 31 de diciembre de 20X1."`,
+    correcta: 'Con salvedades',
+    opciones: ['Favorable', 'Con salvedades', 'Adversa', 'Abstención'],
+    expl: '✓ Con salvedades por incorrección contable. El criterio de valuación de inventarios no cumple las normas, pero el asunto es específico y no generalizado, entonces alcanza con una salvedad.'
+  },
+];
+
+function buildAuditoria() {
+  const wrap = document.getElementById('audit-wrap');
+  wrap.innerHTML = auditData.map((a,i) => `
+    <div class="audit-case" id="aud-${i}">
+      <p>${a.parrafo}</p>
+      <div class="audit-opts">
+        ${a.opciones.map(op => `<button class="audit-opt" onclick="checkAudit(${i},'${op}')">${op}</button>`).join('')}
+      </div>
+      <div class="audit-explain" id="aud-exp-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function checkAudit(i, eleccion) {
+  const card = document.getElementById('aud-' + i);
+  const exp = document.getElementById('aud-exp-' + i);
+  const btns = card.querySelectorAll('.audit-opt');
+  btns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === auditData[i].correcta) b.classList.add('correct');
+    else if (b.textContent === eleccion && eleccion !== auditData[i].correcta) b.classList.add('wrong');
+  });
+  const correcto = eleccion === auditData[i].correcta;
+  exp.className = 'audit-explain show ' + (correcto ? 'ok' : 'err');
+  exp.innerHTML = auditData[i].expl;
+  card.className = 'audit-case ' + (correcto ? 'resolved-ok' : 'resolved-err');
+}
+
+function resetAuditoria() { buildAuditoria(); }
+
+// ── QUIZ FINAL ─────────────────────────────────────────────────
+const quizData = [
+  {
+    q: "La ecuación contable fundamental es:",
+    ctx: null,
+    opts: [
+      "Activo + Pasivo = Patrimonio Neto",
+      "Activo = Pasivo + Patrimonio Neto",
+      "Patrimonio Neto = Activo + Pasivo",
+      "Pasivo = Activo − Resultado"
+    ],
+    ans: 1,
+    fb: "Activo = Pasivo + PN. El activo siempre se financia con deudas (pasivo) o con recursos propios (PN). Esta ecuación nunca puede romperse."
+  },
+  {
+    q: "Una empresa tiene Activo Total $80.000 y Pasivo Total $50.000. ¿Cuánto vale el Patrimonio Neto?",
+    ctx: null,
+    opts: ["$130.000", "$50.000", "$30.000", "$80.000"],
+    ans: 2,
+    fb: "PN = Activo − Pasivo = 80.000 − 50.000 = $30.000. El PN es el residuo que pertenece a los socios una vez pagadas todas las deudas."
+  },
+  {
+    q: "La empresa cobra en efectivo un crédito que tenía con un cliente. ¿Qué tipo de variación patrimonial es?",
+    ctx: "Sube Caja $5.000, baja Créditos $5.000.",
+    opts: ["Modificativa positiva", "Modificativa negativa", "Permutativa", "No es una variación patrimonial"],
+    ans: 2,
+    fb: "Permutativa. Solo intervienen cuentas de activo. El PN no cambia: simplemente cambió la forma del activo (de crédito a efectivo)."
+  },
+  {
+    q: "¿Qué estado contable muestra si la empresa puede pagar sus deudas a corto plazo con el efectivo que genera?",
+    ctx: null,
+    opts: ["Estado de Situación Patrimonial", "Estado de Resultados", "Estado de Flujo de Efectivo", "Estado de Evolución del PN"],
+    ans: 2,
+    fb: "El Estado de Flujo de Efectivo, dividido en actividades operativas, de inversión y de financiación. Revela si el negocio genera caja por sí mismo o depende de financiamiento externo."
+  },
+  {
+    q: "La Liquidez Corriente de una empresa es 0,7. Desde el punto de vista jurídico, ¿qué puede inferirse?",
+    ctx: "Activo Corriente $70.000 / Pasivo Corriente $100.000.",
+    opts: [
+      "Nada relevante, es un indicador neutro",
+      "El activo corriente no alcanza para cubrir las deudas de corto plazo — posible indicador de cesación de pagos",
+      "La empresa es altamente rentable",
+      "El patrimonio neto es negativo"
+    ],
+    ans: 1,
+    fb: "Un ratio < 1 significa que si todas las deudas corrientes vencieran hoy, la empresa no podría pagarlas con sus activos corrientes. Sostenido en el tiempo, es un indicador del estado de cesación de pagos (Art. 1 LCQ)."
+  },
+  {
+    q: "¿Cuál de estas es una cuenta de RESULTADO?",
+    ctx: null,
+    opts: ["Caja", "Capital Social", "Gasto de luz", "Mercaderías"],
+    ans: 2,
+    fb: "Gasto de luz es una cuenta de resultado: registra un hecho que ocurrió (se consumió electricidad) y afecta negativamente al PN. Las otras tres son cuentas patrimoniales que existen y se arrastran."
+  },
+  {
+    q: "La empresa paga el alquiler mensual de $3.000 en efectivo. ¿Qué tipo de variación es?",
+    ctx: "Baja Caja $3.000. Se registra Gasto de alquiler $3.000.",
+    opts: ["Permutativa", "Modificativa positiva", "Modificativa negativa", "No afecta al patrimonio"],
+    ans: 2,
+    fb: "Modificativa negativa. Baja un activo (Caja) y se genera un gasto (cuenta de resultado). El PN baja $3.000 porque hay una pérdida."
+  },
+  {
+    q: "Un informe de auditoría dice: 'En mi opinión, excepto por la falta de constitución de la previsión por garantías, los estados presentan razonablemente la situación patrimonial.' ¿Qué tipo de opinión es?",
+    ctx: null,
+    opts: ["Favorable", "Con salvedades", "Adversa", "Abstención de opinión"],
+    ans: 1,
+    fb: "Con salvedades. La frase 'excepto por' es la señal. Está reconociendo un problema concreto pero diciendo que el resto está bien. Si el problema fuera generalizado, sería adversa."
+  },
+  {
+    q: "¿Qué mide el ratio de Solvencia?",
+    ctx: "Fórmula: PN Total ÷ Pasivo Total",
+    opts: [
+      "La capacidad de pagar deudas en el corto plazo",
+      "La rentabilidad del negocio sobre las ventas",
+      "La proporción entre recursos propios y deudas totales",
+      "El crecimiento del patrimonio neto"
+    ],
+    ans: 2,
+    fb: "La solvencia mide cuánto patrimonio propio tiene la empresa por cada peso de deuda. Si es > 1, los activos propios superan las deudas totales. Es el indicador estructural más usado en análisis crediticio y concursal."
+  },
+  {
+    q: "¿Por qué un abogado necesita leer las Notas a los Estados Contables?",
+    ctx: null,
+    opts: [
+      "Solo para verificar los cálculos aritméticos del balance",
+      "Porque revelan contingencias, litigios, garantías y pasivos que no figuran directamente en los números del balance",
+      "Las notas son solo para contadores, no tienen relevancia jurídica",
+      "Para verificar la firma del auditor"
+    ],
+    ans: 1,
+    fb: "Las notas son información complementaria obligatoria. Ahí se revelan los juicios en curso, las garantías otorgadas, los compromisos fuera de balance y los hechos posteriores al cierre. Para un abogado son tan importantes como el balance mismo."
+  }
+];
+
+let quizAnswers = new Array(quizData.length).fill(null);
+
+function buildQuiz() {
+  const wrap = document.getElementById('quiz-wrap');
+  wrap.innerHTML = quizData.map((q,i) => `
+    <div class="quiz-card" id="qcard-${i}">
+      <div class="q-num">Pregunta ${i+1} de ${quizData.length}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.ctx ? `<div class="q-context">${q.ctx}</div>` : ''}
+      <div class="options">
+        ${q.opts.map((op,j) => `<button class="opt-btn" onclick="answerQuiz(${i},${j})">${op}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    </div>
+  `).join('');
+  document.getElementById('quiz-score').style.display = 'none';
+  quizAnswers = new Array(quizData.length).fill(null);
+}
+
+function answerQuiz(qi, ai) {
+  if (quizAnswers[qi] !== null) return;
+  quizAnswers[qi] = ai;
+  const card = document.getElementById('qcard-' + qi);
+  const btns = card.querySelectorAll('.opt-btn');
+  const fb = document.getElementById('fb-' + qi);
+  btns.forEach((b,j) => {
+    b.disabled = true;
+    if (j === quizData[qi].ans) b.classList.add('correct');
+    else if (j === ai && ai !== quizData[qi].ans) b.classList.add('wrong');
+  });
+  const ok = ai === quizData[qi].ans;
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+  fb.innerHTML = `<strong>${ok ? '✓ Correcto' : '✗ Incorrecto'}</strong>${quizData[qi].fb}`;
+
+  // check if all answered
+  if (quizAnswers.every(a => a !== null)) showScore();
+}
+
+function showScore() {
+  const correct = quizAnswers.filter((a,i) => a === quizData[i].ans).length;
+  document.getElementById('score-num').textContent = correct + '/' + quizData.length;
+  const msgs = ['Seguí repasando, vas bien encaminado.', 'Buen arranque, repasá los temas flojos.', 'Muy bien, sólido manejo del tema.', 'Excelente, dominás los conceptos.'];
+  document.getElementById('score-msg').textContent = correct <= 4 ? msgs[0] : correct <= 6 ? msgs[1] : correct <= 8 ? msgs[2] : msgs[3];
+  document.getElementById('quiz-score').style.display = 'block';
+  setTimeout(() => document.getElementById('quiz-score').scrollIntoView({behavior:'smooth'}), 200);
+}
+
+function resetQuiz() { buildQuiz(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+// ── ANÁLISIS VERTICAL ──────────────────────────────────────────
+const AV_RUBROS_DEFAULT = 5;
+
+function buildAVRows(n) {
+  const wrap = document.getElementById('av-rows');
+  wrap.innerHTML = Array.from({length: n}, (_,i) => `
+    <div class="bal-row" style="align-items:center;gap:.5rem;flex-wrap:wrap;padding:.4rem .8rem;" id="av-row-${i}">
+      <input type="text" placeholder="Nombre del rubro (ej. Caja y Bancos)"
+        id="av-nombre-${i}"
+        style="flex:2;min-width:150px;border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+        font-family:'Source Sans 3',sans-serif;font-size:.88rem;color:var(--navy);background:var(--offwh);">
+      <input type="number" placeholder="Importe $"
+        id="av-importe-${i}"
+        style="width:120px;border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+        font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);">
+    </div>
+  `).join('') + `
+    <div class="bal-row" style="padding:.5rem .8rem;">
+      <button onclick="addAVRow()" style="background:none;border:none;color:var(--steel);font-size:.85rem;font-weight:600;cursor:pointer;">+ Agregar rubro</button>
+    </div>`;
+}
+
+let avRowCount = AV_RUBROS_DEFAULT;
+function addAVRow() {
+  const wrap = document.getElementById('av-rows');
+  const addBtn = wrap.lastElementChild;
+  const newRow = document.createElement('div');
+  newRow.className = 'bal-row';
+  newRow.style = 'align-items:center;gap:.5rem;flex-wrap:wrap;padding:.4rem .8rem;';
+  newRow.id = 'av-row-' + avRowCount;
+  newRow.innerHTML = `
+    <input type="text" placeholder="Nombre del rubro"
+      id="av-nombre-${avRowCount}"
+      style="flex:2;min-width:150px;border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+      font-family:'Source Sans 3',sans-serif;font-size:.88rem;color:var(--navy);background:var(--offwh);">
+    <input type="number" placeholder="Importe $"
+      id="av-importe-${avRowCount}"
+      style="width:120px;border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+      font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);">`;
+  wrap.insertBefore(newRow, addBtn);
+  avRowCount++;
+}
+
+function calcVertical() {
+  const total = parseFloat(document.getElementById('av-total').value);
+  if (!total || total <= 0) {
+    alert('Ingresá el total de referencia primero.');
+    return;
+  }
+  const rows = [];
+  for (let i = 0; i < avRowCount; i++) {
+    const nEl = document.getElementById('av-nombre-' + i);
+    const iEl = document.getElementById('av-importe-' + i);
+    if (!nEl || !iEl) continue;
+    const nombre = nEl.value.trim();
+    const importe = parseFloat(iEl.value);
+    if (nombre && !isNaN(importe)) rows.push({nombre, importe});
+  }
+  if (rows.length === 0) { alert('Completá al menos un rubro.'); return; }
+
+  const colorScale = (pct) => {
+    if (pct >= 50) return 'var(--navy)';
+    if (pct >= 25) return 'var(--blue)';
+    if (pct >= 10) return 'var(--steel)';
+    return 'var(--sky)';
+  };
+
+  const resultEl = document.getElementById('av-resultado');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = `
+    <div class="bal-wrap">
+      <div class="bal-title">RESULTADO — Análisis Vertical (Total de referencia: $${total.toLocaleString('es-AR')})</div>
+      ${rows.map(r => {
+        const pct = (r.importe / total * 100).toFixed(1);
+        const bar = Math.min(parseFloat(pct), 100);
+        return `
+        <div style="padding:.55rem 1rem;border-bottom:1px solid var(--frost);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;">
+            <span style="font-size:.9rem;color:var(--txt);">${r.nombre}</span>
+            <span style="font-family:'Source Code Pro',monospace;font-size:.9rem;color:${colorScale(pct)};">
+              $${r.importe.toLocaleString('es-AR')} &nbsp;<strong>${pct}%</strong>
+            </span>
+          </div>
+          <div style="background:var(--frost);border-radius:2px;height:8px;overflow:hidden;">
+            <div style="background:${colorScale(pct)};width:${bar}%;height:100%;border-radius:2px;transition:width .6s ease;"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function resetVertical() {
+  avRowCount = AV_RUBROS_DEFAULT;
+  buildAVRows(AV_RUBROS_DEFAULT);
+  document.getElementById('av-total').value = '';
+  document.getElementById('av-resultado').style.display = 'none';
+}
+
+function cargarEjemploVertical() {
+  avRowCount = 6;
+  buildAVRows(6);
+  document.getElementById('av-total').value = '60000';
+  const datos = [
+    ['Caja y Bancos', '15000'],
+    ['Créditos', '18000'],
+    ['Mercaderías', '12000'],
+    ['Bienes de Uso', '15000'],
+    ['Pasivo Corriente', '15000'],
+    ['Pasivo No Corriente', '5000'],
+  ];
+  datos.forEach(([n, v], i) => {
+    document.getElementById('av-nombre-' + i).value = n;
+    document.getElementById('av-importe-' + i).value = v;
+  });
+}
+
+// ── ANÁLISIS HORIZONTAL ─────────────────────────────────────────
+const AH_RUBROS_DEFAULT = 5;
+let ahRowCount = AH_RUBROS_DEFAULT;
+
+function buildAHRows(n) {
+  const wrap = document.getElementById('ah-rows');
+  wrap.innerHTML = Array.from({length: n}, (_,i) => `
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem;padding:.4rem .8rem;border-bottom:1px solid var(--frost);align-items:center;" id="ah-row-${i}">
+      <input type="text" placeholder="Rubro (ej. Ventas)"
+        id="ah-nombre-${i}"
+        style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+        font-family:'Source Sans 3',sans-serif;font-size:.88rem;color:var(--navy);background:var(--offwh);">
+      <input type="number" placeholder="Año 1"
+        id="ah-a1-${i}"
+        style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+        font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);text-align:right;">
+      <input type="number" placeholder="Año 2"
+        id="ah-a2-${i}"
+        style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+        font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);text-align:right;">
+    </div>
+  `).join('') + `
+    <div style="padding:.5rem .8rem;">
+      <button onclick="addAHRow()" style="background:none;border:none;color:var(--steel);font-size:.85rem;font-weight:600;cursor:pointer;">+ Agregar rubro</button>
+    </div>`;
+}
+
+function addAHRow() {
+  const wrap = document.getElementById('ah-rows');
+  const addBtn = wrap.lastElementChild;
+  const div = document.createElement('div');
+  div.style = 'display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem;padding:.4rem .8rem;border-bottom:1px solid var(--frost);align-items:center;';
+  div.id = 'ah-row-' + ahRowCount;
+  div.innerHTML = `
+    <input type="text" placeholder="Rubro"
+      id="ah-nombre-${ahRowCount}"
+      style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+      font-family:'Source Sans 3',sans-serif;font-size:.88rem;color:var(--navy);background:var(--offwh);">
+    <input type="number" placeholder="Año 1"
+      id="ah-a1-${ahRowCount}"
+      style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+      font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);text-align:right;">
+    <input type="number" placeholder="Año 2"
+      id="ah-a2-${ahRowCount}"
+      style="border:1.5px solid var(--ice);border-radius:3px;padding:.35rem .6rem;
+      font-family:'Source Code Pro',monospace;font-size:.88rem;color:var(--navy);background:var(--offwh);text-align:right;">`;
+  wrap.insertBefore(div, addBtn);
+  ahRowCount++;
+}
+
+function calcHorizontal() {
+  const rows = [];
+  for (let i = 0; i < ahRowCount; i++) {
+    const nEl = document.getElementById('ah-nombre-' + i);
+    const a1El = document.getElementById('ah-a1-' + i);
+    const a2El = document.getElementById('ah-a2-' + i);
+    if (!nEl || !a1El || !a2El) continue;
+    const nombre = nEl.value.trim();
+    const a1 = parseFloat(a1El.value);
+    const a2 = parseFloat(a2El.value);
+    if (nombre && !isNaN(a1) && !isNaN(a2)) rows.push({nombre, a1, a2});
+  }
+  if (rows.length === 0) { alert('Completá al menos un rubro con ambos años.'); return; }
+
+  const resultEl = document.getElementById('ah-resultado');
+  resultEl.style.display = 'block';
+
+  resultEl.innerHTML = `
+    <div class="bal-wrap">
+      <div class="bal-title" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;gap:.3rem;">
+        <span>Rubro</span><span style="text-align:right;">Año 1</span><span style="text-align:right;">Año 2</span>
+        <span style="text-align:right;">Variación $</span><span style="text-align:right;">Variación %</span>
+      </div>
+      ${rows.map(r => {
+        const varAbs = r.a2 - r.a1;
+        const varPct = r.a1 !== 0 ? (varAbs / Math.abs(r.a1) * 100).toFixed(1) : '—';
+        const sube = varAbs >= 0;
+        const alerta = Math.abs(parseFloat(varPct)) >= 30;
+        const color = sube ? 'var(--ok)' : 'var(--err)';
+        const signo = sube ? '+' : '';
+        return `
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;gap:.3rem;
+          padding:.5rem 1rem;border-bottom:1px solid var(--frost);align-items:center;
+          background:${alerta ? (sube ? 'var(--ok-bg)' : 'var(--err-bg)') : 'transparent'};">
+          <span style="font-size:.9rem;color:var(--txt);font-weight:${alerta?'600':'400'};">${r.nombre} ${alerta ? (sube ? '▲' : '▼') : ''}</span>
+          <span style="font-family:'Source Code Pro',monospace;font-size:.88rem;text-align:right;color:var(--mid);">$${r.a1.toLocaleString('es-AR')}</span>
+          <span style="font-family:'Source Code Pro',monospace;font-size:.88rem;text-align:right;color:var(--mid);">$${r.a2.toLocaleString('es-AR')}</span>
+          <span style="font-family:'Source Code Pro',monospace;font-size:.88rem;text-align:right;color:${color};">${signo}$${varAbs.toLocaleString('es-AR')}</span>
+          <span style="font-family:'Source Code Pro',monospace;font-size:.9rem;font-weight:600;text-align:right;color:${color};">${signo}${varPct}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:.4rem;">Las filas resaltadas tienen variaciones ≥ 30% — merecen análisis adicional.</p>`;
+}
+
+function resetHorizontal() {
+  ahRowCount = AH_RUBROS_DEFAULT;
+  buildAHRows(AH_RUBROS_DEFAULT);
+  document.getElementById('ah-resultado').style.display = 'none';
+}
+
+function cargarEjemploHorizontal() {
+  ahRowCount = 6;
+  buildAHRows(6);
+  const datos = [
+    ['Ventas',            '80000',  '100000'],
+    ['Costo de ventas',   '44000',  '55000'],
+    ['Activo Corriente',  '35000',  '45000'],
+    ['Pasivo Corriente',  '8000',   '15000'],
+    ['Patrimonio Neto',   '38000',  '40000'],
+    ['Resultado Neto',    '20000',  '30000'],
+  ];
+  datos.forEach(([n, a1, a2], i) => {
+    document.getElementById('ah-nombre-' + i).value = n;
+    document.getElementById('ah-a1-' + i).value = a1;
+    document.getElementById('ah-a2-' + i).value = a2;
+  });
+}
+
+// ── LECTURA DE ANÁLISIS ─────────────────────────────────────────
+const lecturaData = [
+  {
+    titulo: "El Pasivo Corriente representa el 75% del Activo Corriente",
+    desc: "En el análisis vertical del balance, el Pasivo Corriente es $75.000 y el Activo Corriente es $100.000.",
+    pregunta: "¿Qué indica este dato?",
+    opts: [
+      "La empresa tiene una situación cómoda de liquidez",
+      "La liquidez corriente es 1,33 — todavía cubre las deudas corrientes",
+      "El activo corriente no alcanza para pagar el pasivo corriente — liquidez insuficiente",
+      "No se puede sacar ninguna conclusión sin más datos"
+    ],
+    ans: 1,
+    expl: "✓ La liquidez corriente es 100.000 ÷ 75.000 = 1,33. Todavía cubre las deudas, pero la situación no es holgada. Si el ratio baja de 1, habría un déficit de capital de trabajo."
+  },
+  {
+    titulo: "Las Ventas crecieron +5% pero el Pasivo Total creció +60% en un año",
+    desc: "Análisis horizontal entre Año 1 y Año 2: Ventas pasaron de $100.000 a $105.000. Pasivo Total pasó de $20.000 a $32.000.",
+    pregunta: "Desde el punto de vista jurídico, ¿qué puede inferirse?",
+    opts: [
+      "La empresa está creciendo de forma saludable",
+      "El endeudamiento crece desproporcionalmente respecto al negocio — posible deterioro financiero",
+      "Las ventas positivas compensan el aumento del pasivo",
+      "El aumento del pasivo es normal si se compró maquinaria nueva"
+    ],
+    ans: 1,
+    expl: "✓ Correcto. Cuando el pasivo crece 12 veces más rápido que las ventas, es una señal de deterioro: la empresa financia con deuda lo que el negocio no genera. En un análisis concursal, este tipo de evolución ayuda a fechar el inicio de la cesación de pagos."
+  },
+  {
+    titulo: "El Costo de Ventas representa el 85% de las Ventas",
+    desc: "Análisis vertical del Estado de Resultados: Ventas $100.000 — Costo de Ventas $85.000 — Ganancia Bruta $15.000.",
+    pregunta: "¿Qué dice esto sobre la rentabilidad del negocio?",
+    opts: [
+      "El margen bruto es 85%, muy alto y favorable",
+      "El margen bruto es solo el 15% — queda muy poco para cubrir gastos operativos y generar ganancia",
+      "Es un resultado normal para cualquier empresa comercial",
+      "El costo de ventas siempre debería ser mayor al 80%"
+    ],
+    ans: 1,
+    expl: "✓ Margen bruto = Ganancia Bruta ÷ Ventas = 15.000 ÷ 100.000 = 15%. Queda apenas $15 de cada $100 vendidos antes de pagar administración, comercialización e impuestos. Si los gastos operativos superan ese 15%, la empresa opera a pérdida."
+  }
+];
+
+function buildLectura() {
+  const wrap = document.getElementById('lectura-wrap');
+  wrap.innerHTML = lecturaData.map((l,i) => `
+    <div class="audit-case" id="lec-${i}" style="margin-bottom:1rem;">
+      <h4 style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:.4rem;">${l.titulo}</h4>
+      <p style="font-style:normal;margin-bottom:.5rem;">${l.desc}</p>
+      <p style="font-style:italic;font-weight:600;color:var(--blue);margin-bottom:.8rem;">${l.pregunta}</p>
+      <div class="audit-opts">
+        ${l.opts.map(op => `<button class="audit-opt" onclick="checkLectura(${i},this,'${op.replace(/'/g,"\\'")}',${l.ans},${l.opts.indexOf(op)})">${op}</button>`).join('')}
+      </div>
+      <div class="audit-explain" id="lec-exp-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function checkLectura(i, btn, opText, correctIdx, selectedIdx) {
+  const card = document.getElementById('lec-' + i);
+  const exp = document.getElementById('lec-exp-' + i);
+  card.querySelectorAll('.audit-opt').forEach((b, j) => {
+    b.disabled = true;
+    if (j === correctIdx) b.classList.add('correct');
+    else if (j === selectedIdx && selectedIdx !== correctIdx) b.classList.add('wrong');
+  });
+  const ok = selectedIdx === correctIdx;
+  exp.className = 'audit-explain show ' + (ok ? 'ok' : 'err');
+  exp.innerHTML = lecturaData[i].expl;
+}
+
+// ── INIT ────────────────────────────────────────────────────────
+buildClasificador();
+buildVariaciones();
+buildAuditoria();
+buildQuiz();
+buildAVRows(AV_RUBROS_DEFAULT);
+buildAHRows(AH_RUBROS_DEFAULT);
+buildLectura();
+updateProgress();
+</script>
+</body>
+</html>
